@@ -1,0 +1,31 @@
+name: Workbench OTA rehearsal
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [stage, promote]
+        required: true
+      version:
+        type: string
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: workbench-ota-private-rehearsal
+  cancel-in-progress: false
+jobs:
+  rehearsal:
+    if: github.repository == 'Tschome/workbench-ota-release-test' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, wb-ota-private-rehearsal]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Rehearse with 7997
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHASE: ${{ inputs.phase }}
+          VERSION: ${{ inputs.version }}
+        run: python3 rehearsal.py
